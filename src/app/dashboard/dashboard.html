@@ -1,0 +1,143 @@
+<div class="dashboard-container">
+    
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>GDA System</h2>
+            <p>Asset Management</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="menu-item">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a routerLink="/inventario" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-box"></i> Inventario
+            </a>
+            <a routerLink="/nueva-reserva" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-calendar-plus"></i> Nueva Reserva
+            </a>
+            <a routerLink="/clientes" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-users"></i> Clientes
+            </a>
+            <a routerLink="/incidencias" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-exclamation-triangle"></i> Incidencias</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        
+        <header class="top-header">
+            <span class="page-title">Dashboard</span>
+            <div class="user-profile">
+                <i class="fas fa-bell icon-bell"></i>
+                <div class="avatar">{{ inicialesUsuario || 'US' }}</div>
+                <span class="user-name">{{ usuarioLogueado?.nombre || 'Cargando Usuario...' }}</span>
+            </div>
+        </header>
+
+       <section class="cards-grid">
+            <div class="card card-orange">
+                <h3>ÓRDENES EN BORRADOR</h3>
+                <p class="counter">{{ totalBorradores }}</p>
+            </div>
+            
+            <div class="card card-dark">
+                <h3>ÓRDENES CONFIRMADAS</h3>
+                <p class="counter">{{ totalConfirmadas }}</p>
+            </div>
+            
+            <div class="card card-green">
+                <h3>ÓRDENES CANCELADAS</h3>
+                <p class="counter">{{ totalCanceladas }}</p>
+            </div>
+        </section>
+
+        <section class="activity-section shadow-box">
+            
+            <div class="table-tools-bar">
+                <div class="search-input-box">
+                    <input 
+                        type="text" 
+                        placeholder="🔍 Buscar por nombre de cliente..." 
+                        [(ngModel)]="filtroCliente"
+                        (ngModelChange)="onFiltroChange()"
+                        class="gda-filter-input"
+                    />
+                </div>
+                <button class="btn-sync-data" (click)="listarOrdenes()">
+                    <i class="fas fa-sync-alt"></i> Sincronizar
+                </button>
+            </div>
+
+            <div *ngIf="cargando" class="gda-loading-box">
+                <div class="spinner-pure"></div>
+                <p>Extrayendo órdenes de reserva activas...</p>
+            </div>
+
+            <div *ngIf="!cargando" class="gda-table-responsive">
+                <table class="gda-data-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente / Atendió</th>
+                            <th>Fecha Entrega</th>
+                            <th>Fecha Devolución</th>
+                            <th>Monto Total</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let orden of ordenesPaginadas">
+                            <td>
+                                <div class="stacked-cell-info">
+                                    <span class="primary-text">{{ orden.clienteNombre }}</span>
+                                    <span class="secondary-text">Atendido por: {{ orden.usuarioNombre }}</span>
+                                </div>
+                            </td>
+                            <td>{{ orden.fechaEntrega | date:'dd/MM/yyyy' }}</td>
+                            <td>{{ orden.fechaDevolucion | date:'dd/MM/yyyy' }}</td>
+                            <td class="price-cell">{{ orden.total | currency:'USD':'symbol':'1.2-2' }}</td>
+                            <td>
+                                <span class="status-pill-badge" [ngClass]="getBadgeClass(orden.estado)">
+                                    {{ orden.estado }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="action-pure-group">
+                                    <button class="btn-pure-act act-confirm" title="Confirmar Reserva" (click)="actualizarEstado(orden.id, 'Confirmada')">✓</button>
+                                    <button class="btn-pure-act act-cancel" title="Cancelar Orden" (click)="actualizarEstado(orden.id, 'Cancelada')">✕</button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="ordenesPaginadas.length === 0">
+                            <td colspan="6" class="empty-gda-cell">
+                                No se encontraron órdenes que coincidan con la búsqueda.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div *ngIf="!cargando && totalPaginas > 1" class="gda-pagination-footer">
+                <span class="pagination-info">
+                    Página <strong>{{ paginaActual }}</strong> de {{ totalPaginas }}
+                </span>
+                <div class="pagination-buttons">
+                    <button 
+                        class="btn-page" 
+                        [disabled]="paginaActual === 1" 
+                        (click)="cambiarPagina(paginaActual - 1)">
+                        Anterior
+                    </button>
+                    <button 
+                        class="btn-page" 
+                        [disabled]="paginaActual === totalPaginas" 
+                        (click)="cambiarPagina(paginaActual + 1)">
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>

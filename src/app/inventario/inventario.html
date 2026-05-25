@@ -1,0 +1,192 @@
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>GDA System</h2>
+            <p>Asset Management</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+                class="menu-item">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a routerLink="/inventario" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-box"></i> Inventario
+            </a>
+            <a routerLink="/nueva-reserva" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-calendar-plus"></i> Nueva Reserva
+            </a>
+            <a routerLink="/clientes" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-users"></i> Clientes
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <span class="page-title">Inventario de Equipos</span>
+            <div class="user-profile">
+                <i class="fas fa-bell icon-bell"></i>
+                <div class="avatar">JM</div>
+                <span class="user-name">Juan Martínez</span>
+            </div>
+        </header>
+
+        <div *ngIf="successMessage" class="alert-msg success-msg"
+            style="margin: 20px 30px 0 30px; padding: 12px; border-radius: 8px; background-color: #d1fae5; color: #065f46; font-size: 14px; font-weight: 500;">
+            {{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="alert-msg error-msg"
+            style="margin: 20px 30px 0 30px; padding: 12px; border-radius: 8px; background-color: #fee2e2; color: #991b1b; font-size: 14px; font-weight: 500;">
+            {{ errorMessage }}
+        </div>
+
+        <div *ngIf="!mostrandoFormulario">
+            <section class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar por nombre o categoría..." [(ngModel)]="textoBusqueda"
+                        (input)="filtrarArticulos()">
+                </div>
+                <button type="button" class="btn-orange-add" (click)="abrirFormulario()">
+                    <i class="fas fa-plus"></i> Nuevo Artículo
+                </button>
+            </section>
+
+            <div *ngIf="cargando" class="gda-loading-box" style="text-align: center; padding: 40px; color: #64748b;">
+                <div class="spinner-pure"></div>
+                <p style="margin-top: 10px;">Consultando existencias de inventario...</p>
+            </div>
+
+            <section *ngIf="!cargando" class="table-container">
+                <table class="gda-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre del Equipo</th>
+                            <th>Categoría</th>
+                            <th>Estado Físico</th>
+                            <th>Stock Total</th>
+                            <th>Precio Alquiler</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let articulo of articulosPaginados">
+                            <td><strong>ART-00{{ articulo.id }}</strong></td>
+                            <td>{{ articulo.nombre }}</td>
+                            <td>{{ articulo.categoria }}</td>
+                            <td>
+                                <span class="status-badge" [ngClass]="{
+                                    'excellent': articulo.estadoFisico === 'Excelente' || articulo.estadoFisico === 'Bueno',
+                                    'good': articulo.estadoFisico === 'Regular',
+                                    'regular': articulo.estadoFisico === 'Malo'
+                                }">
+                                    {{ articulo.estadoFisico }}
+                                </span>
+                            </td>
+                            <td>{{ articulo.stockTotal }} unidades</td>
+                            <td>${{ articulo.precioAlquiler | number:'1.2-2' }}</td>
+                            <td class="action-buttons">
+                                <button type="button" class="btn-normal edit" (click)="prepararEdicion(articulo)">
+                                    Editar
+                                </button>
+                                <button type="button" class="btn-normal delete" (click)="eliminar(articulo.id)">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="articulosPaginados.length === 0">
+                            <td colspan="7" style="text-align: center; color: #64748b; padding: 40px;">
+                                No se encontraron artículos en el inventario que coincidan.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div *ngIf="totalPaginas > 1" class="gda-pagination-footer"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #f1f5f9; padding-left: 20px; padding-right: 20px;">
+                    <span class="pagination-info" style="font-size: 13px; color: #64748b;">
+                        Página <strong>{{ paginaActual }}</strong> de {{ totalPaginas }}
+                    </span>
+                    <div class="pagination-buttons" style="display: flex; gap: 8px;">
+                        <button class="btn-page" [disabled]="paginaActual === 1" (click)="paginaAnterior()">
+                            Anterior
+                        </button>
+                        <button class="btn-page" [disabled]="paginaActual === totalPaginas" (click)="paginaSiguiente()">
+                            Siguiente
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div *ngIf="mostrandoFormulario"
+            style="padding: 30px; display: flex; justify-content: center; align-items: flex-start; width: 100%; box-sizing: border-box;">
+            <div class="table-container"
+                style="margin: 0; padding: 30px; width: 100%; max-width: 650px; background-color: white; flex: 1;">
+                <h3
+                    style="margin-top: 0; margin-bottom: 25px; font-size: 18px; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px;">
+                    {{ editando ? 'Modificar Artículo Seleccionado' : 'Registrar Nuevo Equipo al Inventario' }}
+                </h3>
+
+                <form (ngSubmit)="guardarArticulo()" #formArticulo="ngForm"
+                    style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #475569;">Nombre del Equipo *</label>
+                        <input type="text" name="nombre" [(ngModel)]="nuevoArticulo.nombre" required
+                            placeholder="Ej. Cámara Sony A7 III"
+                            style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #f8fafc;">
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #475569;">Categoría del Activo *</label>
+                        <input type="text" name="categoria" [(ngModel)]="nuevoArticulo.categoria" required
+                            placeholder="Ej. Fotografía, Audiovisual, Iluminación"
+                            style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #f8fafc;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 13px; font-weight: 600; color: #475569;">Stock en Almacén *</label>
+                            <input type="number" name="stockTotal" [(ngModel)]="nuevoArticulo.stockTotal" required
+                                min="0"
+                                style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #f8fafc;">
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 13px; font-weight: 600; color: #475569;">Precio de Alquiler ($)
+                                *</label>
+                            <input type="number" step="0.01" name="precioAlquiler"
+                                [(ngModel)]="nuevoArticulo.precioAlquiler" required min="0"
+                                style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background: #f8fafc;">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 13px; font-weight: 600; color: #475569;">Estado Físico del
+                            Equipo</label>
+                        <select name="estadoFisico" [(ngModel)]="nuevoArticulo.estadoFisico"
+                            style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; outline: none; background-color: #f8fafc; cursor: pointer;">
+                            <option value="Excelente">Excelente</option>
+                            <option value="Bueno">Bueno</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Malo">Malo</option>
+                        </select>
+                    </div>
+
+                    <div
+                        style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px; border-top: 2px solid #f1f5f9; padding-top: 20px;">
+                        <button type="button" class="btn-normal edit" (click)="cancelar()" style="padding: 12px 25px;">
+                            Descartar
+                        </button>
+                        <button type="submit" class="btn-orange-add" [disabled]="!formArticulo.form.valid"
+                            style="padding: 12px 30px; border-radius: 8px;">
+                            {{ editando ? 'Actualizar Información' : 'Registrar Equipo' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>

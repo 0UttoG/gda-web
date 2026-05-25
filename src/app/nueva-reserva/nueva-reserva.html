@@ -1,0 +1,176 @@
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>GDA System</h2>
+            <p>Asset Management</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="menu-item">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a routerLink="/inventario" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-box"></i> Inventario
+            </a>
+            <a routerLink="/nueva-reserva" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-calendar-plus"></i> Nueva Reserva
+            </a>
+            <a routerLink="/clientes" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-users"></i> Clientes
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <span class="page-title">Nueva Reserva</span>
+            <div class="user-profile" *ngIf="usuarioLogueado">
+                <i class="fas fa-bell icon-bell"></i>
+                <div class="avatar">{{ inicialesUsuario }}</div>
+                <span class="user-name">{{ usuarioLogueado.nombre }}</span>
+            </div>
+        </header>
+
+        <div class="reservation-form-container">
+            
+            <section class="card">
+                <div class="form-header-grid">
+                    <div class="input-group">
+                        <label>Buscar Cliente (DUI)</label>
+                        <div class="search-action-field">
+                            <input type="text" placeholder="00000000-0" [(ngModel)]="duiBusqueda">
+                            <button type="button" class="btn-search" (click)="buscarCliente()">Buscar</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Fecha de Entrega</label>
+                        <input type="date" [(ngModel)]="fechaEntrega">
+                    </div>
+                    <div class="input-group">
+                        <label>Fecha de Devolución</label>
+                        <input type="date" [(ngModel)]="fechaDevolucion">
+                    </div>
+                </div>
+
+                <div class="alert-cliente-nuevo" *ngIf="clienteSeleccionado" style="background-color: #f0fdf4; border-color: #bbf7d0; margin-top: 20px;">
+                    <div class="alert-info-text" style="color: #166534;">
+                        <span>Cliente seleccionado: <strong>{{ clienteSeleccionado.nombre }}</strong></span>
+                    </div>
+                </div>
+
+                <ng-container *ngIf="mostrarFormNuevoCliente">
+                    <div class="alert-cliente-nuevo" style="margin-top: 20px;">
+                        <div class="alert-info-text">
+                            <span>El DUI no existe. Rellena los datos para registrarlo en la Base de Datos:</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-header-grid" style="margin-top: 15px;">
+                        <div class="input-group">
+                            <label>Nombre Completo</label>
+                            <input type="text" placeholder="Ej. Ana Gómez" [(ngModel)]="nuevoCliente.nombre">
+                        </div>
+                        <div class="input-group">
+                            <label>Teléfono</label>
+                            <input type="text" placeholder="Ej. 2222-3333" [(ngModel)]="nuevoCliente.telefono">
+                        </div>
+                        <div class="input-group">
+                            <label>Correo Electrónico</label>
+                            <input type="email" placeholder="ejemplo@gda.com" [(ngModel)]="nuevoCliente.correo">
+                        </div>
+                    </div>
+                </ng-container>
+            </section>
+
+            <section class="dual-tables-grid">
+                
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Artículos Disponibles</h3>
+                        <input type="text" placeholder="Filtrar disponibles..." class="table-search-input" [(ngModel)]="filtroDisponibles">
+                    </div>
+                    
+                    <div *ngIf="cargandoDisponibles" class="gda-loading-box" style="text-align: center; padding: 40px; color: #64748b;">
+                        <div class="spinner-pure"></div>
+                        <p style="margin-top: 10px; font-size: 13px;">Validando existencias del almacén...</p>
+                    </div>
+
+                    <div *ngIf="!cargandoDisponibles" class="table-content">
+                        <table class="reserva-table">
+                            <thead>
+                                <tr>
+                                    <th>Artículo</th>
+                                    <th>Precio</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let art of articulosDisponiblesFiltrados">
+                                    <td>{{ art.nombre }}</td>
+                                    <td>${{ art.precioAlquiler | number:'1.2-2' }}</td>
+                                    <td>
+                                        <button class="btn-table-add" (click)="agregarArticulo(art)">
+                                            + Agregar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="articulosDisponiblesFiltrados.length === 0">
+                                    <td colspan="3" style="text-align: center; color: #94a3b8; padding: 20px;">
+                                        Sin coincidencias en el inventario.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3>Artículos a Rentar</h3>
+                        <input type="text" placeholder="Filtrar seleccionados..." class="table-search-input" [(ngModel)]="filtroSeleccionados">
+                    </div>
+                    <div class="table-content">
+                        <table class="reserva-table">
+                            <thead>
+                                <tr>
+                                    <th>Artículo</th>
+                                    <th>Cant.</th>
+                                    <th>Subtotal</th>
+                                    <th>Quitar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of articulosSeleccionadosFiltrados; let i = index">
+                                    <td>{{ item.articulo.nombre }}</td>
+                                    <td>
+                                        <input type="number" [(ngModel)]="item.cantidad" (ngModelChange)="actualizarSubtotal(item)" min="1" style="width: 55px; padding: 4px; border-radius: 4px; border: 1px solid #cbd5e1; text-align: center;">
+                                    </td>
+                                    <td>${{ item.subtotal | number:'1.2-2' }}</td>
+                                    <td>
+                                        <button style="background: none; border: none; color: #ef4444; cursor: pointer; font-weight: 600;" (click)="quitarArticulo(i)">
+                                            Quitar
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="articulosSeleccionadosFiltrados.length === 0">
+                                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 20px;">
+                                        No has seleccionado artículos para la orden.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="card form-footer-custom" style="justify-content: flex-end;">
+                <div class="actions-summary-block">
+                    <div class="total-section">
+                        <span class="total-label">TOTAL</span>
+                        <span class="total-amount">${{ totalPagar | number:'1.2-2' }}</span>
+                    </div>
+                    <button class="btn-confirm" (click)="confirmarReserva()">Confirmar Reserva</button>
+                </div>
+            </footer>
+        </div>
+    </main>
+</div>

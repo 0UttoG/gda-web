@@ -1,0 +1,41 @@
+<div class="login-container">
+  <div class="login-box">
+    <div class="brand-section">
+      <div class="brand-content">
+        <div class="logo-container">
+          <i class="fas fa-cubes"></i>
+        </div>
+        <h1>GDA System</h1>
+        <p class="brand-subtitle">Acceso de Empleados</p>
+      </div>
+      <div class="brand-footer">
+        Sistema interno de gestión de activos
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="login-card">
+        <h2>Iniciar Sesión</h2>
+        <p class="subtitle">Ingrese sus credenciales corporativas para continuar.</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <div class="input-group">
+            <i class="fas fa-envelope icon-input"></i>
+            <input type="email" formControlName="correo" placeholder="usuario@empresa.com">
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-lock icon-input"></i>
+            <input type="password" formControlName="contrasena" placeholder="••••••••">
+          </div>
+
+          <button type="submit" class="btn-orange" [disabled]="loginForm.invalid">Ingresar al Dashboard</button>
+          <a href="#" class="forgot-link">¿Olvidó su contraseña? Contacte al administrador.</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="errorMessage" style="color: #dc2626; font-size: 14px; margin-bottom: 15px; text-align: center;">
+  {{ errorMessage }}
+</div>

@@ -1,0 +1,193 @@
+.login-container {
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    width: 100vw;
+    background-color: #f1f5f9;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.login-box {
+    display: flex;
+    width: 900px;
+    height: 550px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* PANEL DE MARCA */
+.brand-section {
+    flex: 1;
+    background-color: #5c6e84;
+    /* Tono grisáceo azulado de tu captura de Figma */
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    position: relative;
+}
+
+.brand-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    flex-grow: 1;
+}
+
+.logo-container {
+    width: 65px;
+    height: 65px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+.brand-section h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    font-family: sans-serif;
+}
+
+.brand-subtitle {
+    font-size: 16px;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.brand-footer {
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* FORMULARIO */
+.form-section {
+    flex: 1.2;
+    background-color: #ffffff;
+    display: grid;
+    place-items: center;
+    padding: 40px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 360px;
+}
+
+.login-card h2 {
+    font-size: 26px;
+    color: #1e293b;
+    margin: 0 0 8px 0;
+}
+
+.login-card .subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 30px 0;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.login-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #334155;
+}
+
+.input-group {
+    position: relative;
+    width: 100%;
+}
+
+.icon-input {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 16px 12px 45px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    font-size: 15px;
+    color: #1e293b;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.input-group input:focus {
+    border-color: #5c6e84;
+    outline: none;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(92, 110, 132, 0.1);
+}
+
+/* BOTÓN NARANJA FIGMA */
+.btn-orange {
+    width: 100%;
+    padding: 14px;
+    background-color: #f59e0b;
+    /* Color Ambar/Naranja de tu Figma */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.2s;
+}
+
+.btn-orange:hover {
+    background-color: #d97706;
+}
+
+.btn-orange:disabled {
+    background-color: #fcd34d;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.forgot-link {
+    display: block;
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVO */
+@media (max-width: 768px) {
+    .login-box {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    .brand-section {
+        display: none;
+    }
+}

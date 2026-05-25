@@ -1,0 +1,141 @@
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>GDA System</h2>
+            <p>Asset Management</p>
+        </div>
+        <nav class="sidebar-menu">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="menu-item">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a routerLink="/inventario" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-box"></i> Inventario
+            </a>
+            <a routerLink="/nueva-reserva" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-calendar-plus"></i> Nueva Reserva
+            </a>
+            <a routerLink="/clientes" routerLinkActive="active" class="menu-item">
+                <i class="fas fa-users"></i> Clientes
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-header">
+            <span class="page-title">Clientes</span>
+            <div class="user-profile">
+                <i class="fas fa-bell icon-bell"></i>
+                <div class="avatar">JM</div>
+                <span class="user-name">Juan Martínez</span>
+            </div>
+        </header>
+
+        <div *ngIf="successMessage" class="alert-msg success-msg">
+            {{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="alert-msg error-msg">
+            {{ errorMessage }}
+        </div>
+
+        <div *ngIf="!mostrandoFormulario">
+            <section class="action-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Buscar por nombre o DUI..." [(ngModel)]="textoBusqueda" (input)="filtrarClientes()">
+                </div>
+                <button class="btn-orange-add" (click)="abrirFormulario()">
+                    <i class="fas fa-plus"></i> Nuevo Cliente
+                </button>
+            </section>
+
+            <div *ngIf="cargando" class="gda-loading-box" style="text-align: center; padding: 40px; color: #64748b;">
+                <div class="spinner-pure"></div>
+                <p style="margin-top: 10px;">Consultando registros de clientes...</p>
+            </div>
+
+            <section *ngIf="!cargando" class="table-container">
+                <table class="gda-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>DUI</th>
+                            <th>Teléfono</th>
+                            <th>Correo</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let cliente of clientesPaginados">
+                            <td>CLI-00{{ cliente.id }}</td>
+                            <td>{{ cliente.nombre }}</td>
+                            <td>{{ cliente.dui }}</td>
+                            <td>{{ cliente.telefono || '—' }}</td>
+                            <td>{{ cliente.correo || '—' }}</td>
+                            <td class="text-center action-buttons">
+                                <button type="button" class="btn-normal edit" (click)="prepararEdicion(cliente)">
+                                    Editar
+                                </button>
+                                <button type="button" class="btn-normal delete" (click)="eliminar(cliente.id)">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr *ngIf="clientesPaginados.length === 0">
+                            <td colspan="6" style="text-align: center; color: #64748b; padding: 30px;">
+                                No se encontraron clientes que coincidan con la búsqueda.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div *ngIf="totalPaginas > 1" class="gda-pagination-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #f1f5f9;">
+                    <span class="pagination-info" style="font-size: 13px; color: #64748b;">
+                        Página <strong>{{ paginaActual }}</strong> de {{ totalPaginas }}
+                    </span>
+                    <div class="pagination-buttons" style="display: flex; gap: 8px;">
+                        <button class="btn-page" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">
+                            Anterior
+                        </button>
+                        <button class="btn-page" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">
+                            Siguiente
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div *ngIf="mostrandoFormulario" class="form-wrapper">
+            <div class="form-card-container">
+                <h3 class="form-card-title">Registrar Ficha de Nuevo Cliente</h3>
+                <form #f="ngForm" (ngSubmit)="guardarCliente()">
+                    <div class="form-field-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" name="nombre" [(ngModel)]="nuevoCliente.nombre" required placeholder="Ej. Andrea Funes Molina">
+                    </div>
+                    <div class="form-field-group">
+                        <label>DUI (con guion) *</label>
+                        <input type="text" name="dui" [(ngModel)]="nuevoCliente.dui" required pattern="^\d{8}-\d$" placeholder="00000000-0">
+                    </div>
+                    <div class="form-field-group">
+                        <label>Teléfono</label>
+                        <input type="text" name="telefono" [(ngModel)]="nuevoCliente.telefono" placeholder="+503 0000-0000">
+                    </div>
+                    <div class="form-field-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" name="correo" [(ngModel)]="nuevoCliente.correo" email placeholder="ejemplo@correo.sv">
+                    </div>
+                    <div class="form-actions-row">
+                        <button type="button" class="btn-cancel-form" (click)="cancelar()">
+                            Cancelar
+                        </button>
+                        <button type="submit" [disabled]="f.invalid" class="btn-submit-form" [ngStyle]="{'opacity': f.invalid ? '0.6' : '1'}">
+                            Guardar Cliente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
